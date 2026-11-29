@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOID VERIFICATION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#05040a;--surface:rgba(17,14,30,.8);--surface-2:#1a1631;--line:#2d2850;
+  --ink:#f2effc;--muted:#9d97bb;--violet:#8b6cff;--violet-2:#c9bdff;--ok:#7ee7b0;--bad:#ff7a90;
+  --display:'Unbounded','Arial Black',Impact,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--body);display:flex;justify-content:center}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}#fx{z-index:5}
+main{position:relative;z-index:1;width:100%;max-width:480px;padding:38px 20px 36px}
+
+.hero{position:relative;width:96px;height:96px;margin:0 auto 20px}
+.hero::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(circle,rgba(139,108,255,.38),transparent 66%);animation:pulse 3.2s ease-in-out infinite}
+.hero svg{position:relative;width:100%;height:100%;overflow:visible}
+.spin{transform-origin:48px 48px;animation:rot 14s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(27px,8.2vw,38px);line-height:1.08;letter-spacing:.02em;margin:0 0 12px;text-align:center;background:linear-gradient(180deg,#fff 15%,var(--violet-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);text-align:center;margin:0 auto 26px;font-size:15px;line-height:1.55;max-width:36ch}
+
+.steps{display:flex;align-items:center;margin:0 4px 22px}
+.step{display:flex;flex-direction:column;align-items:center;gap:7px;flex:none;width:64px;font-size:12px;color:var(--muted);transition:color .3s}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--bg);transition:all .3s}
+.step.on{color:var(--ink)}.step.on .dot{border-color:var(--violet);box-shadow:0 0 16px rgba(139,108,255,.6)}
+.step.ok .dot{background:var(--ok);border-color:var(--ok);color:#06050b}
+.link{flex:1;height:2px;background:var(--line);margin-bottom:22px;position:relative;overflow:hidden;border-radius:2px}
+.link i{position:absolute;inset:0;background:linear-gradient(90deg,var(--violet),var(--ok));transform:scaleX(0);transform-origin:left;transition:transform .6s}
+.link.fill i{transform:scaleX(1)}
+
+.head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font-size:13px;color:var(--muted)}
+.head b{font-family:var(--display);font-weight:600;font-size:12px;color:var(--ink);letter-spacing:.04em}
+.meter{height:5px;border-radius:5px;background:var(--surface-2);margin:0 2px 14px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--ok));border-radius:5px;transition:width .6s}
+
+.tasks{display:grid;gap:12px}
+.task{--a:var(--violet);position:relative;display:flex;align-items:center;gap:15px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-decoration:none;color:inherit;transition:border-color .25s,transform .15s,opacity .3s,box-shadow .3s}
+.task:focus-visible,.claim:focus-visible,.copy:focus-visible{outline:2px solid var(--violet-2);outline-offset:3px}
+.task.ready{border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset,0 8px 30px -8px var(--a)}
+.task.ready:active{transform:scale(.985)}
+.task.locked{opacity:.42;cursor:not-allowed;filter:grayscale(.6)}
+.task.pending{border-color:var(--a)}
+.task.done{border-color:rgba(126,231,176,.55);cursor:default}
+.task.fail{border-color:var(--bad);animation:shake .45s}
+.logo{flex:none;width:54px;height:54px;border-radius:15px;overflow:hidden;box-shadow:0 4px 18px -4px rgba(0,0,0,.7)}
+.logo svg{display:block;width:100%;height:100%}
+.txt{flex:1;min-width:0}
+.txt b{display:block;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.03em}
+.txt span{display:block;color:var(--muted);font-size:13px;margin-top:5px;line-height:1.4;overflow-wrap:anywhere}
+.task.fail .txt span{color:var(--bad)}
+.state{flex:none;min-width:30px;height:30px;border-radius:15px;border:2px solid var(--line);display:grid;place-items:center;transition:all .25s;font-size:11px;font-weight:600;color:var(--muted);padding:0 10px}
+.state svg{display:none;width:16px;height:16px;stroke:#06050b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.task.ready .state{background:var(--a);border-color:var(--a);color:#fff}
+.task.pending .state{border-color:var(--a);color:var(--ink)}
+.task.cooling{border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset,0 8px 30px -8px var(--a)}
+.task.cooling .state{position:relative;width:58px;height:58px;min-width:58px;border:0;padding:0;border-radius:50%;background:none;font-size:0;animation:pop .4s ease-out}
+.state .cring{display:none;width:58px;height:58px;transform:rotate(-90deg);overflow:visible;filter:drop-shadow(0 0 6px var(--a))}
+.task.cooling .state .cring{display:block}
+.task.done .state .cring{display:none}
+.cnum{display:none;position:absolute;inset:0;place-items:center;font-style:normal;font-family:var(--display);font-weight:800;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.task.cooling .cnum{display:grid}
+.cnum.tick{animation:tk .4s ease-out}
+.task.done .state{background:var(--ok);border-color:var(--ok);width:30px;padding:0;font-size:0}
+.task.done .state svg{display:block}
+#t1{--a:#fe2c55}#t2{--a:#5865f2}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+.status{margin:16px 0 0;padding:13px 16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13.5px;line-height:1.5;text-align:center;transition:all .25s}
+.status.warn{color:var(--bad);border-color:rgba(255,122,144,.5)}
+.status.good{color:var(--ok);border-color:rgba(126,231,176,.45)}
+
+#timerBox{display:none;flex-direction:column;align-items:center;margin-top:30px}
+#timerBox.show{display:flex;animation:pop .5s ease-out}
+.ring{position:relative;width:204px;height:204px}
+.ring::before{content:"";position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(circle,rgba(139,108,255,.3),transparent 68%);animation:pulse 2.4s ease-in-out infinite}
+.ring svg{position:relative;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ticks{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:1 4.445}
+.track{fill:none;stroke:var(--surface-2);stroke-width:6}
+.bar{fill:none;stroke:url(#rg);stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 7px rgba(139,108,255,.85))}
+.num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--display);font-weight:800;font-size:54px;font-variant-numeric:tabular-nums}
+.num small{display:block;font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted);margin-top:-2px}
+@keyframes pulse{50%{opacity:.45;transform:scale(1.06)}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+
+.claim{position:relative;overflow:hidden;display:block;width:100%;margin-top:26px;padding:20px;border:0;border-radius:18px;cursor:pointer;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.12em;color:#fff;background:linear-gradient(135deg,#a68aff,#5b3df0);box-shadow:0 12px 44px rgba(139,108,255,.5);animation:pop .5s cubic-bezier(.2,1.4,.4,1);transition:transform .15s,box-shadow .2s}
+.claim::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.2s ease-in-out infinite}
+@keyframes shine{to{left:120%}}
+.claim:hover{box-shadow:0 14px 58px rgba(139,108,255,.7)}.claim:active{transform:scale(.98)}
+
+#verified{display:none;margin-top:26px;text-align:center;padding:32px 20px;border:1px solid rgba(126,231,176,.55);border-radius:22px;background:var(--surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 60px -10px rgba(126,231,176,.35)}
+#verified.show{display:block;animation:pop .5s ease-out}
+.chk{width:60px;height:60px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.chk svg{width:30px;height:30px;stroke:#06050b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#verified h2{font-family:var(--display);font-size:20px;margin:0 0 8px;color:var(--ok)}
+#verified p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.idrow{display:flex;gap:8px;justify-content:center;align-items:stretch;margin-top:18px}
+#vid{padding:11px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;letter-spacing:.08em}
+.copy{padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:var(--body);font-weight:600;font-size:13px;cursor:pointer}
+
+.rules{margin:32px 0 0;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.rules h3{margin:0 0 14px;font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.04em}
+.rules ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.rules li{display:flex;gap:12px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.rules li svg{flex:none;width:18px;height:18px;margin-top:1px;stroke:var(--violet-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.socials{display:flex;justify-content:center;gap:12px;margin-top:26px}
+.socials a{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);text-decoration:none;font-size:13px;background:var(--surface)}
+.socials a:focus-visible{outline:2px solid var(--violet-2)}
+.socials svg{width:16px;height:16px;fill:currentColor}
+footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px}
+footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spacing:.05em}
+.in{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.task.ready:hover{transform:translateY(-3px)}
+.task.ready:hover .logo{animation:wig .5s}
+@keyframes wig{30%{transform:rotate(-8deg) scale(1.07)}60%{transform:rotate(6deg) scale(1.07)}}
+.task.done .state{animation:badge .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes badge{from{transform:scale(0)}to{transform:scale(1)}}
+.status.swap{animation:swap .35s ease-out}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.num span.tick{display:inline-block;animation:tk .4s ease-out}
+@keyframes tk{from{transform:scale(1.2);color:var(--violet-2)}to{transform:scale(1)}}
+.ring.flash{animation:flash .9s ease-out}
+@keyframes flash{35%{transform:scale(1.09);filter:brightness(1.7)}}
+.lbl{margin:22px 0 0;color:var(--muted);font-size:13.5px;text-align:center}
+.chk path{stroke-dasharray:30;stroke-dashoffset:30}
+#verified.show .chk path{animation:draw .6s .3s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.claim{animation:pop .5s cubic-bezier(.2,1.4,.4,1),glow 2.4s 0.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 14px 64px rgba(139,108,255,.85)}}
+.meter i{position:relative;overflow:hidden}
+.meter i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-100%);animation:ms 2.4s ease-in-out infinite}
+@keyframes ms{to{transform:translateX(100%)}}
+.sum{margin:18px auto 0;max-width:320px;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.sum b{color:var(--ink);font-weight:600}
+[hidden]{display:none!important}
+.makebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:32px;padding:18px;border:1px dashed var(--violet);border-radius:18px;background:rgba(139,108,255,.1);color:var(--ink);font:600 15px var(--body);cursor:pointer;transition:background .2s,transform .15s}
+.makebtn:hover{background:rgba(139,108,255,.2)}.makebtn:active{transform:scale(.98)}
+.makebtn:focus-visible,.mback:focus-visible{outline:2px solid var(--violet-2);outline-offset:3px}
+.makebtn svg,.mback svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#makePage{position:fixed;inset:0;z-index:20;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0%,#1b1440,var(--bg) 70%);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);animation:up .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.mwrap{max-width:480px;margin:0 auto;padding:18px 20px 40px}
+.mback{display:inline-flex;align-items:center;gap:6px;padding:9px 14px 9px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:500 14px var(--body);cursor:pointer}
+.mhi{text-align:center;margin:26px 0 22px}
+.mhi .wave{font-size:44px;display:inline-block;animation:wave 2.4s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wave{10%,30%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}40%,100%{transform:none}}
+.mhi h2{font-family:var(--display);font-weight:800;font-size:clamp(22px,6.5vw,28px);line-height:1.15;margin:10px 0 10px}
+.mhi p{color:var(--muted);font-size:15px;line-height:1.55;margin:0 auto;max-width:34ch}
+.pv{margin-bottom:18px;padding:18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(139,108,255,.18),rgba(17,14,30,.85));text-align:center}
+.pv small{color:var(--muted);font-size:12px}
+.pv b{display:block;font-family:var(--display);font-weight:800;font-size:20px;margin:6px 0 10px;overflow-wrap:anywhere}
+.pv div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pv span{padding:6px 12px;border-radius:999px;font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
+.grp{margin-top:14px;padding:6px 18px 18px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.grp h3{display:flex;align-items:center;gap:10px;margin:12px 0 2px;font-family:var(--body);font-weight:600;font-size:15px}
+.grp h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff;font-size:12px}
+.grp h3 em{font-style:normal;color:var(--muted);font-weight:400;font-size:13px}
+.grp .hint{margin:2px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.make{margin:32px 0 0;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.make h3{margin:0 0 6px;font-family:var(--display);font-weight:600;font-size:14px}
+.make>p{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.make label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 6px}
+.fin{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:500 15px var(--body)}
+.fin:focus{outline:2px solid var(--violet-2);outline-offset:1px}
+.make .pbtn{width:100%;margin-top:18px}
+#mOut{margin-top:16px}#mOut .idrow{margin-top:0}#mLink{flex:1;min-width:0;font-size:13px}
+.mopen{display:block;margin-top:10px;text-align:center;color:var(--violet-2);font-size:13.5px}
+.mmsg{margin:10px 0 0;font-size:13px;color:var(--bad)}
+.proof{margin-top:14px;padding:18px;border:1px solid var(--violet);border-radius:20px;background:var(--surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:pop .4s ease-out}
+.proof b{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.03em}
+.proof p{margin:6px 0 14px;color:var(--muted);font-size:13.5px;line-height:1.5}
+#pForm{display:flex;gap:8px}
+#pIn{flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:500 15px var(--body);letter-spacing:.06em}
+#pIn:focus{outline:2px solid var(--violet-2);outline-offset:1px}
+.pbtn{padding:0 18px;min-height:46px;border:0;border-radius:12px;background:var(--violet);color:#fff;font:600 14px var(--body);cursor:pointer}
+#pDiscord{width:100%;background:#5865f2}
+.pbtn:focus-visible{outline:2px solid var(--violet-2);outline-offset:3px}
+.task.proof{border-color:var(--a)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><canvas id="fx"></canvas>
+<div id="makePage" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+  <div class="mwrap">
+    <button class="mback" id="makeClose" type="button"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+    <div class="mhi"><span class="wave" aria-hidden="true">&#128075;</span><h2 id="mTitle">Make a verification page for your community</h2><p>It takes about a minute. You'll get your own link to share with your followers.</p></div>
+    <div class="pv" aria-hidden="true"><small>Your page will look like</small><b id="pvName">VOID VERIFICATION</b><div><span id="pvTt">TikTok</span><span id="pvDc">Discord</span></div></div>
+    <form id="mForm" novalidate>
+      <div class="grp">
+        <h3><i>1</i>About you</h3>
+        <label for="mName">Name for your page</label><input class="fin" id="mName" maxlength="20" placeholder="e.g. NOVA">
+        <label for="mTt">TikTok username</label><input class="fin" id="mTt" maxlength="30" placeholder="@yourname" autocapitalize="off">
+        <label for="mDc">Discord invite link</label><input class="fin" id="mDc" maxlength="80" placeholder="discord.gg/yourcode" autocapitalize="off">
+      </div>
+      <div class="grp">
+        <h3><i>2</i>Make it harder to skip <em>(optional)</em></h3>
+        <p class="hint">Without these, people can pass by just waiting. Add one or more so they have to prove it.</p>
+        <label for="mG">Discord server ID (turns on Discord sign-in)</label><input class="fin" id="mG" maxlength="20" inputmode="numeric" placeholder="123456789012345678">
+        <label for="mTc">Code word from your pinned TikTok</label><input class="fin" id="mTc" maxlength="40" autocomplete="off">
+        <label for="mDcc">Code word from your #verify channel</label><input class="fin" id="mDcc" maxlength="40" autocomplete="off">
+      </div>
+      <p class="mmsg" id="mMsg" role="alert" hidden></p>
+      <button class="pbtn claim" id="mCreate" type="button">CREATE MY LINK</button>
+    </form>
+    <div id="mOut" class="pv" hidden>
+      <small>Your link is ready. Share it anywhere.</small>
+      <div class="idrow" style="margin-top:12px"><input class="fin" id="mLink" readonly><button class="copy" id="mCopy" type="button">Copy</button></div>
+      <button class="mopen" id="mOpen" type="button" style="background:none;border:0;width:100%;cursor:pointer;font-family:var(--body);text-decoration:underline">Open my verification page</button>
+    </div>
+  </div>
+</div>
+<main>
+  <div class="hero in" style="--i:0">
+    <svg viewBox="0 0 96 96" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8cfff"/><stop offset="1" stop-color="#5b3df0"/></linearGradient></defs>
+      <circle cx="48" cy="48" r="38" fill="none" stroke="url(#g)" stroke-width="3"/>
+      <g class="spin"><ellipse cx="48" cy="48" rx="45" ry="12" fill="none" stroke="url(#g)" stroke-width="2.2" transform="rotate(-24 48 48)" opacity=".85"/><circle cx="91" cy="38" r="3.4" fill="#fff"/></g>
+      <circle cx="48" cy="48" r="17" fill="#05040a" stroke="#8b6cff" stroke-width="2"/>
+    </svg>
+  </div>
+  <h1 class="in" style="--i:1">VOID VERIFICATION</h1>
+  <p class="sub in" style="--i:2">Finish both tasks, one at a time and in any order. Each one ends with a quick proof check.</p>
+
+  <div class="steps in" style="--i:3" aria-hidden="true">
+    <div class="step on" id="s1"><div class="dot">1</div>Task 1</div>
+    <div class="link" id="l1"><i></i></div>
+    <div class="step" id="s2"><div class="dot">2</div>Task 2</div>
+    <div class="link" id="l2"><i></i></div>
+    <div class="step" id="s3"><div class="dot">3</div>Claim</div>
+  </div>
+
+  <div class="head in" style="--i:4"><b>YOUR TASKS</b><span id="cnt">0 of 2 complete</span></div>
+  <div class="meter in" style="--i:4"><i id="meter"></i></div>
+
+  <div class="tasks in" style="--i:5">
+    <a class="task ready" id="t1" href="https://www.tiktok.com/@voidxg1" target="_blank" rel="noopener noreferrer">
+      <div class="logo">
+        <svg viewBox="0 0 48 48" role="img" aria-label="TikTok">
+          <rect width="48" height="48" fill="#010101"/>
+          <g transform="translate(9 9) scale(1.25)">
+            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#25f4ee" transform="translate(-.7 -.7)"/>
+            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#fe2c55" transform="translate(.7 .7)"/>
+            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="#fff"/>
+          </g>
+        </svg>
+      </div>
+      <div class="txt"><b>FOLLOW MY TIKTOK</b><span id="d1">@voidxg1</span></div>
+      <div class="state"><span>Open</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="cring" viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" fill="none" stroke="#2d2850" stroke-width="4"/><circle class="carc" cx="25" cy="25" r="22" fill="none" stroke="var(--a)" stroke-width="4" stroke-linecap="round"/><circle class="corb" r="3.2" cx="47" cy="25" fill="#fff"/></svg><em class="cnum">50</em></div>
+    </a>
+    <a class="task ready" id="t2" href="https://discord.gg/fSXWcSSYA" target="_blank" rel="noopener noreferrer">
+      <div class="logo">
+        <svg viewBox="0 0 48 48" role="img" aria-label="Discord">
+          <rect width="48" height="48" fill="#5865f2"/>
+          <g transform="translate(9 11) scale(1.25)"><path fill="#fff" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></g>
+        </svg>
+      </div>
+      <div class="txt"><b>JOIN THE DISCORD</b><span id="d2">discord.gg/fSXWcSSYA</span></div>
+      <div class="state"><span>Open</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="cring" viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" fill="none" stroke="#2d2850" stroke-width="4"/><circle class="carc" cx="25" cy="25" r="22" fill="none" stroke="var(--a)" stroke-width="4" stroke-linecap="round"/><circle class="corb" r="3.2" cx="47" cy="25" fill="#fff"/></svg><em class="cnum">50</em></div>
+    </a>
+  </div>
+
+  <div class="proof" id="proof" hidden>
+    <b id="pTitle"></b><p id="pText"></p>
+    <form id="pForm"><input id="pIn" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Code word" aria-label="Code word"><button class="pbtn" id="pCheck" type="button">Check code</button></form>
+    <button class="pbtn" id="pDiscord" type="button">Verify with Discord</button>
+  </div>
+
+  <p class="status in" style="--i:6" id="status" role="status" aria-live="polite">Pick a task to begin. The other one unlocks when you finish.</p>
+
+  <div id="claimSlot"></div>
+  <div id="verified">
+    <div class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>VERIFIED</h2>
+    <p>Both tasks are complete. Welcome to the Void.</p>
+    <div class="sum" id="sum"></div>
+    <div class="idrow"><span id="vid"></span><button class="copy" id="copy" type="button">Copy</button></div>
+  </div>
+
+  <section class="rules in" style="--i:7">
+    <h3>HOW IT WORKS</h3>
+    <ul>
+      <li><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Pick either task, finish it, then come back to this page. The other task unlocks after.</li>
+      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Coming back too fast resets that task. Three fast returns lock both tasks for 30 seconds.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Each task ends with a proof check: a code word only you will see after doing the task, or a Discord sign-in that confirms you joined. Waiting it out does nothing.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>Refreshing the page starts everything over.</li>
+    </ul>
+  </section>
+  <div class="socials in" style="--i:8">
+    <a href="https://www.tiktok.com/@voidxg1" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</a>
+    <a href="https://discord.gg/fSXWcSSYA" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a>
+  </div>
+  <button class="makebtn" id="makeOpen" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create Your Own Verification</button>
+  <footer id="foot"><b>VOID</b> &middot; @voidxg1</footer>
+</main>
+
+<script>
+(function(){
+  /* ===== SETUP =====
+     Code words: put a word somewhere people only see by doing the task, then paste its hash here.
+     Get a hash by opening this page, pressing F12 > Console, and typing: voidHash('yourword')
+     Discord sign-in (strongest check): make an app at discord.com/developers, add this page's exact URL
+     under OAuth2 > Redirects, and fill in the app's Client ID plus your server ID. */
+  var CONFIG = {
+    TIKTOK_CODE_HASH: '',   // word in your pinned TikTok video (caption or on screen)
+    DISCORD_CLIENT_ID: '',  // Discord app Client ID (enables "Verify with Discord")
+    DISCORD_GUILD_ID: '',   // your server ID (right-click server > Copy Server ID)
+    DISCORD_CODE_HASH: '',  // fallback: word posted in a members-only channel like #verify
+    PAGE_URL: 'https://voidrunyt.github.io/Project-Void/VOID_VERIFICATION.html'            // your live page link, e.g. https://voidrunyt.github.io/Project-Void/verify.html
+  };
+  var LOCK_MS = 30000, lockUntil = 0, strikes = 0, NAMES = ['TikTok', 'Discord'], TOTAL = 50000, CC = 2 * Math.PI * 22;
+  var $ = function(id){ return document.getElementById(id); };
+  var status = $('status');
+  
+  function say(msg, cls){ status.textContent = msg; status.className = 'status' + (cls ? ' ' + cls : ''); void status.offsetWidth; status.classList.add('swap'); }
+
+  var T = [
+    { el:$('t1'), d:$('d1'), idle:'@voidxg1', st:'ready', openedAt:0, awayStart:0, away:0, need:0, hidden:false },
+    { el:$('t2'), d:$('d2'), idle:'discord.gg/fSXWcSSYA', st:'ready', openedAt:0, awayStart:0, away:0, need:0, hidden:false }
+  ];
+  /* ===== custom verification from link ===== */
+  var customRaw = null;
+  function b64e(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  function b64d(x){ return JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/'))))); }
+  function cleanTt(v){ return String(v || '').replace(/^.*tiktok\.com\/@?/i,'').replace(/^@/,'').replace(/[^\w.]/g,'').slice(0,24); }
+  function cleanDc(v){ return String(v || '').replace(/^.*(discord\.gg|discord\.com\/invite)\//i,'').replace(/[^\w-]/g,'').slice(0,32); }
+  (function(){
+    var m = location.hash.match(/[#&]v=([\w-]+)/); customRaw = m ? m[1] : null;
+    if (!customRaw && /access_token|error=/.test(location.hash)) { try { customRaw = sessionStorage.getItem('voidCustom'); } catch (e) {} }
+    if (!customRaw) return;
+    var c; try { c = b64d(customRaw); } catch (e) { customRaw = null; return; }
+    var name = String(c.n || 'VOID').replace(/[^\w .-]/g,'').slice(0,20).toUpperCase() || 'VOID';
+    var tt = cleanTt(c.tt), dc = cleanDc(c.dc);
+    if (!tt || !dc) { customRaw = null; return; }
+    var ttUrl = 'https://www.tiktok.com/@' + tt, dcUrl = 'https://discord.gg/' + dc;
+    document.querySelector('h1').textContent = name + ' VERIFICATION'; document.title = name + ' VERIFICATION';
+    T[0].el.href = ttUrl; T[0].idle = '@' + tt; T[0].d.textContent = '@' + tt;
+    T[1].el.href = dcUrl; T[1].idle = 'discord.gg/' + dc; T[1].d.textContent = 'discord.gg/' + dc;
+    var so = document.querySelectorAll('.socials a'); so[0].href = ttUrl; so[1].href = dcUrl;
+    var f = $('foot'); f.textContent = ''; var b = document.createElement('b'); b.textContent = name; f.appendChild(b); f.appendChild(document.createTextNode(' \u00b7 @' + tt));
+    CONFIG.DISCORD_GUILD_ID = /^\d{15,21}$/.test(c.g || '') ? c.g : '';
+    CONFIG.TIKTOK_CODE_HASH = /^[0-9a-f]{64}$/.test(c.th || '') ? c.th : '';
+    CONFIG.DISCORD_CODE_HASH = /^[0-9a-f]{64}$/.test(c.dh || '') ? c.dh : '';
+  })();
+  function setState(t, s, label){
+    t.st = s; t.el.className = 'task ' + s;
+    t.el.querySelector('.state span').textContent = label || '';
+    t.el.setAttribute('aria-disabled', s === 'locked' || s === 'done' || s === 'cooling' ? 'true' : 'false');
+  }
+  function syncLocks(){
+    var locked = Date.now() < lockUntil;
+    var busy = locked || T.some(function(t){ return t.st === 'pending' || t.st === 'cooling' || t.st === 'proof'; });
+    T.forEach(function(t){
+      if (t.st === 'done' || t.st === 'pending' || t.st === 'cooling' || t.st === 'proof') return;
+      setState(t, busy ? 'locked' : 'ready', busy ? 'Locked' : 'Open');
+      t.d.textContent = locked ? 'Locked for a moment. Too many fast returns.' : busy ? 'Unlocks when the other task is done' : t.idle;
+    });
+  }
+  function progress(){
+    var n = T.filter(function(t){ return t.st === 'done'; }).length;
+    $('cnt').textContent = n + ' of 2 complete';
+    $('meter').style.width = (n * 50) + '%';
+  }
+
+  T.forEach(function(t){
+    t.el.addEventListener('click', function(e){
+      if (!e.isTrusted) { e.preventDefault(); return; }
+      if (t.st === 'proof') return; /* let them reopen the task to find the code */
+      if (Date.now() < lockUntil) { e.preventDefault(); return; }
+      if (t.st === 'locked' || t.st === 'done' || t.st === 'cooling') { e.preventDefault(); return; }
+      if (T.some(function(o){ return o !== t && (o.st === 'pending' || o.st === 'cooling' || o.st === 'proof'); })) { e.preventDefault(); return; }
+      t.openedAt = Date.now(); t.awayStart = 0; t.away = 0; t.hidden = false; t.need = 12000 + Math.random() * 6000;
+      setState(t, 'pending', 'Waiting');
+      syncLocks();
+      t.d.textContent = 'Finish the task, then come back here.';
+      say('Waiting for you to finish. This page checks when you return.');
+    });
+  });
+
+  function pending(){ for (var i = 0; i < T.length; i++) if (T[i].st === 'pending') return T[i]; return null; }
+  function leave(){
+    var t = pending(); if (t && !t.awayStart) t.awayStart = Date.now();
+    if (running) timerFail('You left the page. The timer reset.');
+  }
+  function back(){
+    arm();
+    var t = pending(); if (!t || !t.awayStart) return;
+    var gap = Date.now() - t.awayStart; t.awayStart = 0;
+    if (gap < 1200) return;
+    t.away += gap;
+    if (!t.hidden) fail(t, 'The page never left view. Open the task in its own tab or app.');
+    else if (t.away >= t.need) askProof(t);
+    else fail(t);
+  }
+
+  function finish(t){
+    setState(t, 'done', 'Done');
+    t.d.textContent = 'Verified. Away ' + Math.round(t.away / 1000) + 's';
+    progress(); syncLocks();
+    var n = T.filter(function(o){ return o.st === 'done'; }).length;
+    if (n === 1) {
+      $('s1').className = 'step ok'; $('l1').classList.add('fill'); $('s2').classList.add('on');
+      say('Task complete. The other task is unlocked.', 'good');
+    } else {
+      $('s2').className = 'step ok'; $('l2').classList.add('fill'); $('s3').classList.add('on');
+      complete();
+    }
+  }
+  function fail(t, why){
+    setState(t, 'ready', 'Retry');
+    syncLocks();
+    t.el.querySelector('.state span').textContent = 'Retry';
+    t.el.classList.add('fail');
+    t.d.textContent = why || 'Not completed. You came back too fast.';
+    say(why || 'That was too quick. Open the task again and finish it properly.', 'warn');
+    if (++strikes >= 3) {
+      strikes = 0; lockUntil = Date.now() + LOCK_MS; syncLocks();
+      t.el.className = 'task locked'; t.el.querySelector('.state span').textContent = 'Locked';
+      t.d.textContent = 'Locked for a moment. Too many fast returns.';
+      say('Too many fast returns. Tasks unlock in 30 seconds.', 'warn');
+      setTimeout(function(){ if (Date.now() >= lockUntil) { syncLocks(); say('Tasks unlocked. Take your time on each one.'); } }, LOCK_MS + 100);
+      return;
+    }
+    setTimeout(function(){ if (t.st === 'ready') { t.el.classList.remove('fail'); t.d.textContent = t.idle; } }, 2600);
+  }
+
+  /* cooldown inside the task card: counts only visible, focused, uninterrupted frames */
+  var running = false, armed = false, acc = 0, last = 0, finished = false, lastSec = -1, cur = null, wall0 = 0, perf0 = 0, arc, orb, num;
+  function arm(){ if (running && !armed) { armed = true; last = performance.now(); } }
+  function render(){
+    var f = acc / TOTAL, a = f * 2 * Math.PI, s = Math.ceil((TOTAL - acc) / 1000);
+    arc.style.strokeDashoffset = CC * f;
+    orb.setAttribute('cx', 25 + 22 * Math.cos(a)); orb.setAttribute('cy', 25 + 22 * Math.sin(a));
+    if (s !== lastSec) { lastSec = s; num.textContent = s; num.classList.remove('tick'); void num.offsetWidth; num.classList.add('tick'); }
+  }
+  function startCooldown(t){
+    cur = t; setState(t, 'cooling', '');
+    t.d.textContent = 'Verifying. Stay on this page.';
+    arc = t.el.querySelector('.carc'); orb = t.el.querySelector('.corb'); num = t.el.querySelector('.cnum');
+    arc.style.strokeDasharray = CC;
+    running = true; armed = !document.hidden; acc = 0; last = performance.now(); lastSec = -1; wall0 = Date.now(); perf0 = performance.now(); render();
+    say('Task received. Wait 50 seconds and keep this page open.');
+    requestAnimationFrame(loop);
+  }
+  function timerFail(msg){ acc = 0; armed = false; wall0 = Date.now(); perf0 = performance.now(); render(); say(msg + ' Tap anywhere to restart.', 'warn'); }
+  function loop(now){
+    if (!running) return;
+    if (armed && !document.hidden) {
+      var dt = now - last; last = now;
+      if (Math.abs((Date.now() - wall0) - (now - perf0)) > 1500) { timerFail('A clock change was detected. The timer reset.'); }
+      else if (dt > 400) { timerFail('The page was throttled. The timer reset.'); }
+      else {
+        acc += dt;
+        if (acc >= TOTAL) { acc = TOTAL; render(); running = false; return finish(cur); }
+        render();
+        if (status.className.indexOf('warn') > -1) say('Timer running. Keep this page open and in view.');
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  function complete(){
+    if (finished) return; finished = true; running = false;
+    say('Verification complete. Claim your spot.', 'good');
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'claim'; b.textContent = 'CLAIM';
+    b.addEventListener('click', function(){
+      b.remove(); status.style.display = 'none';
+      var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', id = 'VOID-';
+      for (var i = 0; i < 8; i++) { id += a[Math.floor(Math.random() * a.length)]; if (i === 3) id += '-'; }
+      $('vid').textContent = id;
+      $('sum').innerHTML = T.map(function(t, i){ return '<div><span>' + NAMES[i] + '</span><b>Verified &middot; away ' + Math.round(t.away / 1000) + 's</b></div>'; }).join('') + '<div><span>Time</span><b>' + new Date().toLocaleString() + '</b></div>'; $('verified').classList.add('show');
+      $('s3').className = 'step ok';
+      confetti();
+    });
+    $('claimSlot').appendChild(b);
+  }
+  $('copy').addEventListener('click', function(){
+    var txt = $('vid').textContent, btn = $('copy');
+    function ok(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1600); }
+    try { navigator.clipboard.writeText(txt).then(ok, fallback); } catch (e) { fallback(); }
+    function fallback(){
+      try { var r = document.createRange(); r.selectNodeContents($('vid')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); ok(); } catch (e) { btn.textContent = 'Press and hold'; }
+    }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) { var p = pending(); if (p) p.hidden = true; leave(); } else back();
+  });
+  window.addEventListener('blur', leave);
+  window.addEventListener('focus', back);
+  window.addEventListener('pageshow', back);
+  document.addEventListener('pointerdown', arm);
+
+  /* ===== proof step ===== */
+  var proofT = null, tries = 0, codeLock = 0;
+  function sha(w){
+    if (!window.crypto || !crypto.subtle) return Promise.reject();
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(w).trim().toLowerCase())).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  window.voidHash = function(w){ sha(w).then(function(h){ console.log(h); }); return 'hashing...'; };
+  function oauthOn(){ return !!(CONFIG.DISCORD_CLIENT_ID && CONFIG.DISCORD_GUILD_ID); }
+  function askProof(t){
+    var i = T.indexOf(t), oauth = i === 1 && oauthOn(), hash = i === 0 ? CONFIG.TIKTOK_CODE_HASH : CONFIG.DISCORD_CODE_HASH;
+    if (!oauth && !hash) return startCooldown(t); /* not set up yet: old timer */
+    proofT = t; setState(t, 'proof', 'Prove'); syncLocks();
+    t.d.textContent = 'One more step below.';
+    $('pTitle').textContent = i === 0 ? 'TikTok check' : 'Discord check';
+    $('pText').textContent = oauth ? 'Sign in with Discord to confirm you joined the server. This only reads your server list.'
+      : i === 0 ? 'Type the code word from my pinned TikTok video. Tap the TikTok card above to look again.'
+      : 'Type the code word posted in the #verify channel of the server.';
+    $('pForm').hidden = oauth; $('pDiscord').hidden = !oauth;
+    $('proof').hidden = false; $('pIn').value = '';
+    say('Almost there. Complete the check below.');
+  }
+  function closeProof(){ $('proof').hidden = true; proofT = null; }
+  function onEnter(form, btn){ $(form).addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); $(btn).click(); } }); $(form).addEventListener('submit', function(e){ e.preventDefault(); }); }
+  onEnter('pForm', 'pCheck'); onEnter('mForm', 'mCreate');
+  $('pCheck').addEventListener('click', function(){
+    var t = proofT; if (!t) return;
+    var i = T.indexOf(t), want = i === 0 ? CONFIG.TIKTOK_CODE_HASH : CONFIG.DISCORD_CODE_HASH;
+    if (Date.now() < codeLock) return say('Too many wrong codes. Wait ' + Math.ceil((codeLock - Date.now()) / 1000) + 's.', 'warn');
+    sha($('pIn').value).then(function(h){
+      if (h === want.toLowerCase()) { tries = 0; closeProof(); finish(t); return; }
+      $('pIn').value = '';
+      if (++tries >= 5) { tries = 0; codeLock = Date.now() + 60000; say('Too many wrong codes. Try again in 60 seconds.', 'warn'); }
+      else say('Wrong code. Check the ' + NAMES[i] + ' again.', 'warn');
+    }, function(){ say('This page must be opened over https to check codes.', 'warn'); });
+  });
+  $('pDiscord').addEventListener('click', function(){
+    var a = new Uint8Array(16); crypto.getRandomValues(a);
+    var st = Array.prototype.map.call(a, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+    try { if (customRaw) sessionStorage.setItem('voidCustom', customRaw); sessionStorage.setItem('voidState', JSON.stringify({ s: st, done: T.map(function(t){ return t.st === 'done'; }), away: T.map(function(t){ return t.away; }) })); } catch (e) {}
+    location.href = 'https://discord.com/oauth2/authorize?response_type=token&scope=guilds&prompt=none'
+      + '&client_id=' + encodeURIComponent(CONFIG.DISCORD_CLIENT_ID) + '&state=' + st
+      + '&redirect_uri=' + encodeURIComponent(location.origin + location.pathname);
+  });
+  /* ===== builder ===== */
+  function openMake(){ $('makePage').hidden = false; document.body.style.overflow = 'hidden'; $('makePage').scrollTop = 0; setTimeout(function(){ $('mName').focus({ preventScroll: true }); }, 450); }
+  function closeMake(){ $('makePage').hidden = true; document.body.style.overflow = ''; $('makeOpen').focus(); }
+  $('makeOpen').addEventListener('click', openMake);
+  $('makeClose').addEventListener('click', closeMake);
+  addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('makePage').hidden) closeMake(); });
+  function preview(){
+    var n = $('mName').value.replace(/[^\w .-]/g,'').trim().toUpperCase() || 'VOID', tt = cleanTt($('mTt').value), dc = cleanDc($('mDc').value);
+    $('pvName').textContent = n + ' VERIFICATION';
+    $('pvTt').textContent = tt ? 'TikTok @' + tt : 'TikTok';
+    $('pvDc').textContent = dc ? 'discord.gg/' + dc : 'Discord';
+  }
+  ['mName','mTt','mDc'].forEach(function(id){ $(id).addEventListener('input', preview); });
+  $('mCreate').addEventListener('click', function(){
+    var msg = $('mMsg'), tt = cleanTt($('mTt').value), dc = cleanDc($('mDc').value), g = $('mG').value.trim();
+    function bad(x){ msg.textContent = x; msg.hidden = false; }
+    if (!tt) return bad('Enter your TikTok username.');
+    if (!dc) return bad('Enter your Discord invite link.');
+    if (g && !/^\d{15,21}$/.test(g)) return bad('The server ID should be 15 to 21 digits.');
+    msg.hidden = true;
+    var tc = $('mTc').value.trim(), dcc = $('mDcc').value.trim();
+    Promise.all([tc ? sha(tc) : '', dcc ? sha(dcc) : '']).then(function(h){
+      var o = { n: $('mName').value.trim(), tt: tt, dc: dc };
+      if (g) o.g = g; if (h[0]) o.th = h[0]; if (h[1]) o.dh = h[1];
+      var base = CONFIG.PAGE_URL || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : location.href.split('#')[0]);
+      var url = base + '#v=' + b64e(o);
+      $('mLink').value = url; $('mOut').hidden = false; $('mOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, function(){ bad('Code words need the page opened over https.'); });
+  });
+  $('mOpen').addEventListener('click', function(){
+    var u = $('mLink').value, i = u.indexOf('#');
+    if (u.slice(0, i) === location.href.split('#')[0]) { closeMake(); location.hash = u.slice(i); return; }
+    var w = null; try { w = window.open(u, '_blank'); if (w) w.opener = null; } catch (e) {}
+    if (!w) location.href = u;
+  });
+  $('mCopy').addEventListener('click', function(){
+    var i = $('mLink'), btn = $('mCopy');
+    function ok(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1600); }
+    try { navigator.clipboard.writeText(i.value).then(ok, function(){ i.select(); document.execCommand('copy'); ok(); }); } catch (e) { i.select(); document.execCommand('copy'); ok(); }
+  });
+  addEventListener('hashchange', function(){ if (/[#&]v=/.test(location.hash)) location.reload(); });
+
+  /* back from Discord sign-in */
+  (function(){
+    var h = new URLSearchParams(location.hash.slice(1)), tok = h.get('access_token');
+    if (!tok && !h.get('error')) return;
+    history.replaceState(null, '', location.pathname + location.search + (customRaw ? '#v=' + customRaw : ''));
+    var saved = null; try { saved = JSON.parse(sessionStorage.getItem('voidState') || 'null'); sessionStorage.removeItem('voidState'); } catch (e) {}
+    if (!saved || saved.s !== h.get('state')) return say('Discord sign-in could not be confirmed. Try again.', 'warn');
+    saved.done.forEach(function(d, i){ if (d && i !== 1) { T[i].away = saved.away[i]; finish(T[i]); } });
+    if (!tok) return say('Discord sign-in was cancelled. Open the Discord task to try again.', 'warn');
+    say('Checking your Discord servers...');
+    fetch('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: 'Bearer ' + tok } })
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(g){
+        if (g.some(function(x){ return x.id === CONFIG.DISCORD_GUILD_ID; })) { T[1].away = saved.away[1]; finish(T[1]); }
+        else say('You are not in the server yet. Join it, then open the Discord task again.', 'warn');
+      })
+      .catch(function(){ say('Could not reach Discord. Open the Discord task to try again.', 'warn'); });
+  })();
+
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* confetti */
+  function confetti(){
+    if (still) return;
+    var c = $('fx'), x = c.getContext('2d'); c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    var cols = ['#8b6cff', '#c9bdff', '#7ee7b0', '#fe2c55', '#25f4ee', '#5865f2', '#ffffff'], P = [], t0 = performance.now();
+    for (var i = 0; i < 150; i++) P.push({
+      x: c.width / 2, y: c.height * .55, vx: (Math.random() - .5) * 16 * dpr, vy: (-8 - Math.random() * 12) * dpr,
+      s: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length]
+    });
+    (function f(now){
+      x.clearRect(0, 0, c.width, c.height);
+      P.forEach(function(p){ p.vy += .4 * dpr; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+      if (now - t0 < 2800) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height);
+    })(t0);
+  }
+
+  /* background: particles orbiting a void */
+  var cv = $('bg'), cx = cv.getContext('2d'), W, H, P = [];
+  function size(){ W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; }
+  function spawn(p){
+    var m = Math.max(W, H) * .6;
+    p.a = Math.random() * 6.283; p.r = m * (.25 + Math.random() * .75);
+    p.s = (.4 + Math.random() * .9) * dpr; p.z = (.5 + Math.random() * 1.4) * dpr;
+    p.h = 255 + Math.random() * 40; return p;
+  }
+  var px = 0, py = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', function(e){ tx = (e.clientX / innerWidth - .5) * 50 * dpr; ty = (e.clientY / innerHeight - .5) * 30 * dpr; });
+  size(); addEventListener('resize', size);
+  for (var i = 0; i < 170; i++) P.push(spawn({}));
+  function draw(){
+    cx.fillStyle = 'rgba(5,4,10,' + (still ? 1 : .2) + ')'; cx.fillRect(0, 0, W, H);
+    px += (tx - px) * .05; py += (ty - py) * .05; var ox = W / 2 + px, oy = H * .3 + py;
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i];
+      p.a += (p.s * 1.1) / (p.r * .5 + 40); p.r -= p.s * .35;
+      if (p.r < 26 * dpr) spawn(p);
+      var x = ox + Math.cos(p.a) * p.r, y = oy + Math.sin(p.a) * p.r * .42;
+      cx.fillStyle = 'hsla(' + p.h + ',90%,75%,' + Math.min(.9, p.r / (200 * dpr)) + ')';
+      cx.fillRect(x, y, p.z, p.z);
+    }
+    var g = cx.createRadialGradient(ox, oy, 0, ox, oy, 150 * dpr);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.28, 'rgba(0,0,0,1)');
+    g.addColorStop(.36, 'rgba(139,108,255,.35)'); g.addColorStop(1, 'rgba(139,108,255,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(ox, oy, 150 * dpr, 0, 6.283); cx.fill();
+    if (!still) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

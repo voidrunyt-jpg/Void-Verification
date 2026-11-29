@@ -19,7 +19,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--body);display:flex;justify-content:center}
 #bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#bg{z-index:0}#fx{z-index:5}
+#bg{z-index:0}.hero svg{visibility:hidden}#fx{z-index:5}
 main{position:relative;z-index:1;width:100%;max-width:480px;padding:38px 20px 36px}
 
 .hero{position:relative;width:96px;height:96px;margin:0 auto 20px}
@@ -147,6 +147,12 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
 .sum b{color:var(--ink);font-weight:600}
 [hidden]{display:none!important}
 .makebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:32px;padding:18px;border:1px dashed var(--violet);border-radius:18px;background:rgba(139,108,255,.1);color:var(--ink);font:600 15px var(--body);cursor:pointer;transition:background .2s,transform .15s}
+.makebtn{flex-direction:column;gap:4px}.makebtn .mt{display:flex;align-items:center;gap:10px}
+.makebtn small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.makebtn.locked{border-style:solid;border-color:var(--line);background:var(--surface);color:var(--muted);cursor:not-allowed}
+.makebtn.locked:hover{background:var(--surface)}
+.makebtn.fresh{animation:glow 1.6s ease-in-out 3}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(139,108,255,.25),0 0 40px rgba(139,108,255,.45)}}
 .makebtn:hover{background:rgba(139,108,255,.2)}.makebtn:active{transform:scale(.98)}
 .makebtn:focus-visible,.mback:focus-visible{outline:2px solid var(--violet-2);outline-offset:3px}
 .makebtn svg,.mback svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -164,6 +170,12 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
 .pv b{display:block;font-family:var(--display);font-weight:800;font-size:20px;margin:6px 0 10px;overflow-wrap:anywhere}
 .pv div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .pv span{padding:6px 12px;border-radius:999px;font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:500 14px var(--body);cursor:pointer;transition:all .2s}
+.chip[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 4px 18px -4px var(--c)}
+.chip:focus-visible{outline:2px solid var(--violet-2);outline-offset:2px}
+.trow{margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--surface-2);animation:pop .3s ease-out}
+.trow b{display:block;font-size:14px;margin-bottom:8px}.trow .fin{background:var(--bg)}.trow .fin+.fin{margin-top:8px}
 .grp{margin-top:14px;padding:6px 18px 18px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 .grp h3{display:flex;align-items:center;gap:10px;margin:12px 0 2px;font-family:var(--body);font-weight:600;font-size:15px}
 .grp h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff;font-size:12px}
@@ -198,20 +210,22 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
   <div class="mwrap">
     <button class="mback" id="makeClose" type="button"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
     <div class="mhi"><span class="wave" aria-hidden="true">&#128075;</span><h2 id="mTitle">Make a verification page for your community</h2><p>It takes about a minute. You'll get your own link to share with your followers.</p></div>
-    <div class="pv" aria-hidden="true"><small>Your page will look like</small><b id="pvName">VOID VERIFICATION</b><div><span id="pvTt">TikTok</span><span id="pvDc">Discord</span></div></div>
+    <div class="pv" aria-hidden="true"><small>Your page will look like</small><b id="pvName">VOID VERIFICATION</b><div id="pvTasks"></div></div>
     <form id="mForm" novalidate>
       <div class="grp">
         <h3><i>1</i>About you</h3>
         <label for="mName">Name for your page</label><input class="fin" id="mName" maxlength="20" placeholder="e.g. NOVA">
-        <label for="mTt">TikTok username</label><input class="fin" id="mTt" maxlength="30" placeholder="@yourname" autocapitalize="off">
-        <label for="mDc">Discord invite link</label><input class="fin" id="mDc" maxlength="80" placeholder="discord.gg/yourcode" autocapitalize="off">
       </div>
       <div class="grp">
-        <h3><i>2</i>Make it harder to skip <em>(optional)</em></h3>
-        <p class="hint">Without these, people can pass by just waiting. Add one or more so they have to prove it.</p>
-        <label for="mG">Discord server ID (turns on Discord sign-in)</label><input class="fin" id="mG" maxlength="20" inputmode="numeric" placeholder="123456789012345678">
-        <label for="mTc">Code word from your pinned TikTok</label><input class="fin" id="mTc" maxlength="40" autocomplete="off">
-        <label for="mDcc">Code word from your #verify channel</label><input class="fin" id="mDcc" maxlength="40" autocomplete="off">
+        <h3><i>2</i>Pick your tasks <em>(up to 4)</em></h3>
+        <p class="hint">Tap to add or remove. A code word from your pinned post makes a task harder to skip.</p>
+        <div class="chips" id="mChips"></div>
+        <div id="mTasks"></div>
+      </div>
+      <div class="grp" id="mGuildGrp" hidden>
+        <h3><i>3</i>Discord sign-in <em>(optional)</em></h3>
+        <p class="hint">Add your server ID so people have to really be in your server to pass.</p>
+        <label for="mG">Discord server ID</label><input class="fin" id="mG" maxlength="20" inputmode="numeric" placeholder="123456789012345678">
       </div>
       <p class="mmsg" id="mMsg" role="alert" hidden></p>
       <button class="pbtn claim" id="mCreate" type="button">CREATE MY LINK</button>
@@ -279,13 +293,13 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
     <button class="pbtn" id="pDiscord" type="button">Verify with Discord</button>
   </div>
 
-  <p class="status in" style="--i:6" id="status" role="status" aria-live="polite">Pick a task to begin. The other one unlocks when you finish.</p>
+  <p class="status in" style="--i:6" id="status" role="status" aria-live="polite">Pick a task to begin. The next one unlocks when you finish.</p>
 
   <div id="claimSlot"></div>
   <div id="verified">
     <div class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>VERIFIED</h2>
-    <p>Both tasks are complete. Welcome to the Void.</p>
+    <p>All tasks are complete. You're verified.</p>
     <div class="sum" id="sum"></div>
     <div class="idrow"><span id="vid"></span><button class="copy" id="copy" type="button">Copy</button></div>
   </div>
@@ -293,8 +307,8 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
   <section class="rules in" style="--i:7">
     <h3>HOW IT WORKS</h3>
     <ul>
-      <li><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Pick either task, finish it, then come back to this page. The other task unlocks after.</li>
-      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Coming back too fast resets that task. Three fast returns lock both tasks for 30 seconds.</li>
+      <li><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Pick any task, finish it, then come back to this page. The next task unlocks after.</li>
+      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Coming back too fast resets that task. Three fast returns lock all tasks for 30 seconds.</li>
       <li><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Each task ends with a proof check: a code word only you will see after doing the task, or a Discord sign-in that confirms you joined. Waiting it out does nothing.</li>
       <li><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>Refreshing the page starts everything over.</li>
     </ul>
@@ -303,7 +317,7 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
     <a href="https://www.tiktok.com/@voidxg1" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</a>
     <a href="https://discord.gg/fSXWcSSYA" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a>
   </div>
-  <button class="makebtn" id="makeOpen" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create Your Own Verification</button>
+  <button class="makebtn" id="makeOpen" type="button"><span class="mt"><svg id="makeIco" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create Your Own Verification</span><small id="makeSub"></small></button>
   <footer id="foot"><b>VOID</b> &middot; @voidxg1</footer>
 </main>
 
@@ -319,7 +333,7 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
     DISCORD_CLIENT_ID: '',  // Discord app Client ID (enables "Verify with Discord")
     DISCORD_GUILD_ID: '',   // your server ID (right-click server > Copy Server ID)
     DISCORD_CODE_HASH: '',  // fallback: word posted in a members-only channel like #verify
-    PAGE_URL: 'https://voidrunyt.github.io/Project-Void/VOID_VERIFICATION.html'            // your live page link, e.g. https://voidrunyt.github.io/Project-Void/verify.html
+    PAGE_URL: 'https://voidrunyt-jpg.github.io/Void-Verification/'            // your live page link, e.g. https://voidrunyt.github.io/Project-Void/verify.html
   };
   var LOCK_MS = 30000, lockUntil = 0, strikes = 0, NAMES = ['TikTok', 'Discord'], TOTAL = 50000, CC = 2 * Math.PI * 22;
   var $ = function(id){ return document.getElementById(id); };
@@ -337,23 +351,51 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
   function b64d(x){ return JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/'))))); }
   function cleanTt(v){ return String(v || '').replace(/^.*tiktok\.com\/@?/i,'').replace(/^@/,'').replace(/[^\w.]/g,'').slice(0,24); }
   function cleanDc(v){ return String(v || '').replace(/^.*(discord\.gg|discord\.com\/invite)\//i,'').replace(/[^\w-]/g,'').slice(0,32); }
+  var PLAT = {
+    tiktok:{n:'TikTok',v:'Follow on TikTok',c:'#fe2c55',u:'https://www.tiktok.com/@',ph:'@yourname'},
+    discord:{n:'Discord',v:'Join the Discord',c:'#5865f2',u:'https://discord.gg/',ph:'discord.gg/yourcode'},
+    youtube:{n:'YouTube',v:'Subscribe on YouTube',c:'#ff0033',u:'https://www.youtube.com/@',ph:'@yourchannel',g:'\u25b6'},
+    instagram:{n:'Instagram',v:'Follow on Instagram',c:'#e1306c',u:'https://www.instagram.com/',ph:'@yourname',g:'IG'},
+    x:{n:'X',v:'Follow on X',c:'#71767b',u:'https://x.com/',ph:'@yourname',g:'X'},
+    twitch:{n:'Twitch',v:'Follow on Twitch',c:'#9146ff',u:'https://www.twitch.tv/',ph:'yourname',g:'TW'}
+  };
+  function cleanH(type, v){ return type === 'discord' ? cleanDc(v) : String(v || '').replace(/^.*\.(com|tv)\//i,'').replace(/^@/,'').replace(/[^\w.-]/g,'').slice(0,30); }
+  T[0].type = 'tiktok'; T[0].name = 'TikTok'; T[0].h = CONFIG.TIKTOK_CODE_HASH;
+  T[1].type = 'discord'; T[1].name = 'Discord'; T[1].h = CONFIG.DISCORD_CODE_HASH;
   (function(){
     var m = location.hash.match(/[#&]v=([\w-]+)/); customRaw = m ? m[1] : null;
     if (!customRaw && /access_token|error=/.test(location.hash)) { try { customRaw = sessionStorage.getItem('voidCustom'); } catch (e) {} }
     if (!customRaw) return;
     var c; try { c = b64d(customRaw); } catch (e) { customRaw = null; return; }
+    var k = (Array.isArray(c.k) ? c.k : [['tiktok', c.tt, c.th], ['discord', c.dc, c.dh]])
+      .filter(function(x){ return Array.isArray(x) && PLAT.hasOwnProperty(x[0]); }).slice(0, 4)
+      .map(function(x){ return { type: x[0], h: cleanH(x[0], x[1]), hash: /^[0-9a-f]{64}$/.test(x[2] || '') ? x[2] : '' }; })
+      .filter(function(x){ return x.h; });
+    if (!k.length) { customRaw = null; return; }
     var name = String(c.n || 'VOID').replace(/[^\w .-]/g,'').slice(0,20).toUpperCase() || 'VOID';
-    var tt = cleanTt(c.tt), dc = cleanDc(c.dc);
-    if (!tt || !dc) { customRaw = null; return; }
-    var ttUrl = 'https://www.tiktok.com/@' + tt, dcUrl = 'https://discord.gg/' + dc;
     document.querySelector('h1').textContent = name + ' VERIFICATION'; document.title = name + ' VERIFICATION';
-    T[0].el.href = ttUrl; T[0].idle = '@' + tt; T[0].d.textContent = '@' + tt;
-    T[1].el.href = dcUrl; T[1].idle = 'discord.gg/' + dc; T[1].d.textContent = 'discord.gg/' + dc;
-    var so = document.querySelectorAll('.socials a'); so[0].href = ttUrl; so[1].href = dcUrl;
-    var f = $('foot'); f.textContent = ''; var b = document.createElement('b'); b.textContent = name; f.appendChild(b); f.appendChild(document.createTextNode(' \u00b7 @' + tt));
+    var logos = { tiktok: T[0].el.querySelector('.logo').innerHTML, discord: T[1].el.querySelector('.logo').innerHTML };
+    var tpl = T[0].el, box = tpl.parentNode, so = document.querySelector('.socials');
+    box.innerHTML = ''; so.innerHTML = '';
+    T = k.map(function(x, i){
+      var p = PLAT[x.type], el = tpl.cloneNode(true), url = p.u + x.h, idle = (x.type === 'discord' ? 'discord.gg/' : '@') + x.h;
+      el.id = 't' + (i + 1); el.href = url; el.style.setProperty('--a', p.c);
+      el.querySelector('.logo').innerHTML = logos[x.type] || '<svg viewBox="0 0 48 48" role="img" aria-label="' + p.n + '"><rect width="48" height="48" fill="' + p.c + '"/><text x="24" y="31" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="18" fill="#fff">' + p.g + '</text></svg>';
+      el.querySelector('.txt b').textContent = p.v.toUpperCase();
+      var d = el.querySelector('.txt span'); d.id = 'd' + (i + 1); d.textContent = idle;
+      box.appendChild(el);
+      var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = p.n; so.appendChild(a);
+      return { el: el, d: d, idle: idle, st: 'ready', openedAt: 0, awayStart: 0, away: 0, need: 0, hidden: false, type: x.type, name: p.n, h: x.hash };
+    });
+    var f = $('foot'); f.textContent = ''; var b = document.createElement('b'); b.textContent = name; f.appendChild(b); f.appendChild(document.createTextNode(' \u00b7 ' + T[0].idle));
     CONFIG.DISCORD_GUILD_ID = /^\d{15,21}$/.test(c.g || '') ? c.g : '';
-    CONFIG.TIKTOK_CODE_HASH = /^[0-9a-f]{64}$/.test(c.th || '') ? c.th : '';
-    CONFIG.DISCORD_CODE_HASH = /^[0-9a-f]{64}$/.test(c.dh || '') ? c.dh : '';
+  })();
+  (function(){
+    var h = '', N = T.length;
+    T.forEach(function(t, i){ h += '<div class="step' + (i ? '' : ' on') + '" id="s' + (i + 1) + '"><div class="dot">' + (i + 1) + '</div>Task ' + (i + 1) + '</div><div class="link" id="l' + (i + 1) + '"><i></i></div>'; });
+    document.querySelector('.steps').innerHTML = h + '<div class="step" id="s' + (N + 1) + '"><div class="dot">' + (N + 1) + '</div>Claim</div>';
+    $('cnt').textContent = '0 of ' + N + ' complete';
+    document.querySelector('.sub').textContent = N > 1 ? 'Finish ' + (N === 2 ? 'both' : 'all ' + N) + ' tasks, one at a time and in any order. Each one ends with a quick proof check.' : 'Finish the task below. It ends with a quick proof check.';
   })();
   function setState(t, s, label){
     t.st = s; t.el.className = 'task ' + s;
@@ -366,13 +408,13 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
     T.forEach(function(t){
       if (t.st === 'done' || t.st === 'pending' || t.st === 'cooling' || t.st === 'proof') return;
       setState(t, busy ? 'locked' : 'ready', busy ? 'Locked' : 'Open');
-      t.d.textContent = locked ? 'Locked for a moment. Too many fast returns.' : busy ? 'Unlocks when the other task is done' : t.idle;
+      t.d.textContent = locked ? 'Locked for a moment. Too many fast returns.' : busy ? 'Unlocks after the current task' : t.idle;
     });
   }
   function progress(){
     var n = T.filter(function(t){ return t.st === 'done'; }).length;
-    $('cnt').textContent = n + ' of 2 complete';
-    $('meter').style.width = (n * 50) + '%';
+    $('cnt').textContent = n + ' of ' + T.length + ' complete';
+    $('meter').style.width = (n / T.length * 100) + '%';
   }
 
   T.forEach(function(t){
@@ -411,13 +453,8 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
     t.d.textContent = 'Verified. Away ' + Math.round(t.away / 1000) + 's';
     progress(); syncLocks();
     var n = T.filter(function(o){ return o.st === 'done'; }).length;
-    if (n === 1) {
-      $('s1').className = 'step ok'; $('l1').classList.add('fill'); $('s2').classList.add('on');
-      say('Task complete. The other task is unlocked.', 'good');
-    } else {
-      $('s2').className = 'step ok'; $('l2').classList.add('fill'); $('s3').classList.add('on');
-      complete();
-    }
+    $('s' + n).className = 'step ok'; $('l' + n).classList.add('fill'); $('s' + (n + 1)).classList.add('on');
+    if (n < T.length) say('Task complete. The next task is unlocked.', 'good'); else complete();
   }
   function fail(t, why){
     setState(t, 'ready', 'Retry');
@@ -474,6 +511,7 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
   function complete(){
     if (finished) return; finished = true; running = false;
     say('Verification complete. Claim your spot.', 'good');
+    if (!customRaw) { try { localStorage.setItem('voidUnlocked', '1'); } catch (e) {} setMakeLock(false, true); }
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'claim'; b.textContent = 'CLAIM';
     b.addEventListener('click', function(){
@@ -481,8 +519,8 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
       var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', id = 'VOID-';
       for (var i = 0; i < 8; i++) { id += a[Math.floor(Math.random() * a.length)]; if (i === 3) id += '-'; }
       $('vid').textContent = id;
-      $('sum').innerHTML = T.map(function(t, i){ return '<div><span>' + NAMES[i] + '</span><b>Verified &middot; away ' + Math.round(t.away / 1000) + 's</b></div>'; }).join('') + '<div><span>Time</span><b>' + new Date().toLocaleString() + '</b></div>'; $('verified').classList.add('show');
-      $('s3').className = 'step ok';
+      $('sum').innerHTML = T.map(function(t, i){ return '<div><span>' + t.name + '</span><b>Verified &middot; away ' + Math.round(t.away / 1000) + 's</b></div>'; }).join('') + '<div><span>Time</span><b>' + new Date().toLocaleString() + '</b></div>'; $('verified').classList.add('show');
+      $('s' + (T.length + 1)).className = 'step ok';
       confetti();
     });
     $('claimSlot').appendChild(b);
@@ -515,14 +553,14 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
   window.voidHash = function(w){ sha(w).then(function(h){ console.log(h); }); return 'hashing...'; };
   function oauthOn(){ return !!(CONFIG.DISCORD_CLIENT_ID && CONFIG.DISCORD_GUILD_ID); }
   function askProof(t){
-    var i = T.indexOf(t), oauth = i === 1 && oauthOn(), hash = i === 0 ? CONFIG.TIKTOK_CODE_HASH : CONFIG.DISCORD_CODE_HASH;
+    var oauth = t.type === 'discord' && oauthOn(), hash = t.h;
     if (!oauth && !hash) return startCooldown(t); /* not set up yet: old timer */
     proofT = t; setState(t, 'proof', 'Prove'); syncLocks();
     t.d.textContent = 'One more step below.';
-    $('pTitle').textContent = i === 0 ? 'TikTok check' : 'Discord check';
+    $('pTitle').textContent = t.name + ' check';
     $('pText').textContent = oauth ? 'Sign in with Discord to confirm you joined the server. This only reads your server list.'
-      : i === 0 ? 'Type the code word from my pinned TikTok video. Tap the TikTok card above to look again.'
-      : 'Type the code word posted in the #verify channel of the server.';
+      : t.type === 'discord' ? 'Type the code word posted in the #verify channel of the server.'
+      : 'Type the code word from my pinned ' + t.name + ' post. Tap the ' + t.name + ' card above to look again.';
     $('pForm').hidden = oauth; $('pDiscord').hidden = !oauth;
     $('proof').hidden = false; $('pIn').value = '';
     say('Almost there. Complete the check below.');
@@ -532,13 +570,13 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
   onEnter('pForm', 'pCheck'); onEnter('mForm', 'mCreate');
   $('pCheck').addEventListener('click', function(){
     var t = proofT; if (!t) return;
-    var i = T.indexOf(t), want = i === 0 ? CONFIG.TIKTOK_CODE_HASH : CONFIG.DISCORD_CODE_HASH;
+    var want = t.h;
     if (Date.now() < codeLock) return say('Too many wrong codes. Wait ' + Math.ceil((codeLock - Date.now()) / 1000) + 's.', 'warn');
     sha($('pIn').value).then(function(h){
       if (h === want.toLowerCase()) { tries = 0; closeProof(); finish(t); return; }
       $('pIn').value = '';
       if (++tries >= 5) { tries = 0; codeLock = Date.now() + 60000; say('Too many wrong codes. Try again in 60 seconds.', 'warn'); }
-      else say('Wrong code. Check the ' + NAMES[i] + ' again.', 'warn');
+      else say('Wrong code. Check the ' + t.name + ' again.', 'warn');
     }, function(){ say('This page must be opened over https to check codes.', 'warn'); });
   });
   $('pDiscord').addEventListener('click', function(){
@@ -552,30 +590,70 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
   /* ===== builder ===== */
   function openMake(){ $('makePage').hidden = false; document.body.style.overflow = 'hidden'; $('makePage').scrollTop = 0; setTimeout(function(){ $('mName').focus({ preventScroll: true }); }, 450); }
   function closeMake(){ $('makePage').hidden = true; document.body.style.overflow = ''; $('makeOpen').focus(); }
-  $('makeOpen').addEventListener('click', openMake);
+  /* creating your own page unlocks only after finishing VOID's own tasks */
+  function isUnlocked(){ try { return localStorage.getItem('voidUnlocked') === '1'; } catch (e) { return false; } }
+  function setMakeLock(lock, fresh){
+    var b = $('makeOpen');
+    b.classList.toggle('locked', lock); b.setAttribute('aria-disabled', lock ? 'true' : 'false');
+    $('makeIco').innerHTML = lock ? '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' : '<path d="M12 5v14M5 12h14"/>';
+    $('makeSub').textContent = lock ? (customRaw ? 'Finish the VOID verification first to unlock' : 'Finish the tasks above to unlock') : 'Unlocked';
+    if (fresh) { b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh'); }
+  }
+  setMakeLock(!isUnlocked());
+  $('makeOpen').addEventListener('click', function(){
+    if (isUnlocked()) return openMake();
+    if (customRaw) { location.href = CONFIG.PAGE_URL || location.href.split('#')[0]; return; }
+    document.querySelector('.tasks').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    say('Finish both VOID tasks to unlock Create Your Own Verification.', 'warn');
+  });
   $('makeClose').addEventListener('click', closeMake);
   addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('makePage').hidden) closeMake(); });
+  var chosen = [];
+  Object.keys(PLAT).forEach(function(k){
+    var p = PLAT[k], c = document.createElement('button');
+    c.type = 'button'; c.className = 'chip'; c.textContent = p.n; c.style.setProperty('--c', p.c); c.setAttribute('aria-pressed', 'false');
+    var row = document.createElement('div'); row.className = 'trow'; row.style.setProperty('--c', p.c); row.hidden = true;
+    var b = document.createElement('b'); b.textContent = p.v;
+    var hi = document.createElement('input'); hi.className = 'fin'; hi.maxLength = 80; hi.placeholder = p.ph; hi.autocapitalize = 'off'; hi.setAttribute('aria-label', p.n + ' ' + (k === 'discord' ? 'invite link' : 'username'));
+    var ci = document.createElement('input'); ci.className = 'fin'; ci.maxLength = 40; ci.autocomplete = 'off';
+    ci.placeholder = k === 'discord' ? 'Code word from #verify (optional)' : 'Code word from your pinned post (optional)'; ci.setAttribute('aria-label', p.n + ' code word');
+    row.appendChild(b); row.appendChild(hi); row.appendChild(ci); $('mTasks').appendChild(row);
+    var item = { k: k, chip: c, row: row, hi: hi, ci: ci };
+    c.addEventListener('click', function(){
+      var at = chosen.indexOf(item);
+      if (at > -1) { chosen.splice(at, 1); row.hidden = true; c.setAttribute('aria-pressed', 'false'); }
+      else if (chosen.length >= 4) { $('mMsg').textContent = 'You can pick up to 4 tasks.'; $('mMsg').hidden = false; return; }
+      else { chosen.push(item); $('mTasks').appendChild(row); row.hidden = false; c.setAttribute('aria-pressed', 'true'); hi.focus(); }
+      $('mMsg').hidden = true; preview();
+    });
+    hi.addEventListener('input', preview);
+    $('mChips').appendChild(c);
+    if (k === 'tiktok' || k === 'discord') { chosen.push(item); row.hidden = false; c.setAttribute('aria-pressed', 'true'); }
+  });
   function preview(){
-    var n = $('mName').value.replace(/[^\w .-]/g,'').trim().toUpperCase() || 'VOID', tt = cleanTt($('mTt').value), dc = cleanDc($('mDc').value);
-    $('pvName').textContent = n + ' VERIFICATION';
-    $('pvTt').textContent = tt ? 'TikTok @' + tt : 'TikTok';
-    $('pvDc').textContent = dc ? 'discord.gg/' + dc : 'Discord';
+    var n = $('mName').value.replace(/[^\w .-]/g,'').trim().toUpperCase() || 'VOID', pv = $('pvTasks');
+    $('pvName').textContent = n + ' VERIFICATION'; pv.innerHTML = '';
+    chosen.forEach(function(it){ var sp = document.createElement('span'), h = cleanH(it.k, it.hi.value); sp.textContent = PLAT[it.k].n + (h ? (it.k === 'discord' ? ' /' : ' @') + h : ''); pv.appendChild(sp); });
+    if (!chosen.length) { var sp = document.createElement('span'); sp.textContent = 'Pick a task'; pv.appendChild(sp); }
+    $('mGuildGrp').hidden = !chosen.some(function(it){ return it.k === 'discord'; });
   }
-  ['mName','mTt','mDc'].forEach(function(id){ $(id).addEventListener('input', preview); });
+  $('mName').addEventListener('input', preview); preview();
   $('mCreate').addEventListener('click', function(){
-    var msg = $('mMsg'), tt = cleanTt($('mTt').value), dc = cleanDc($('mDc').value), g = $('mG').value.trim();
+    var msg = $('mMsg'), g = $('mGuildGrp').hidden ? '' : $('mG').value.trim(), list = [];
     function bad(x){ msg.textContent = x; msg.hidden = false; }
-    if (!tt) return bad('Enter your TikTok username.');
-    if (!dc) return bad('Enter your Discord invite link.');
+    if (!chosen.length) return bad('Pick at least one task.');
+    for (var i = 0; i < chosen.length; i++) {
+      var it = chosen[i], h = cleanH(it.k, it.hi.value);
+      if (!h) { it.hi.focus(); return bad('Enter your ' + PLAT[it.k].n + (it.k === 'discord' ? ' invite link.' : ' username.')); }
+      list.push([it.k, h, it.ci.value.trim()]);
+    }
     if (g && !/^\d{15,21}$/.test(g)) return bad('The server ID should be 15 to 21 digits.');
     msg.hidden = true;
-    var tc = $('mTc').value.trim(), dcc = $('mDcc').value.trim();
-    Promise.all([tc ? sha(tc) : '', dcc ? sha(dcc) : '']).then(function(h){
-      var o = { n: $('mName').value.trim(), tt: tt, dc: dc };
-      if (g) o.g = g; if (h[0]) o.th = h[0]; if (h[1]) o.dh = h[1];
+    Promise.all(list.map(function(x){ return x[2] ? sha(x[2]) : ''; })).then(function(hs){
+      var o = { n: $('mName').value.trim(), k: list.map(function(x, i){ return hs[i] ? [x[0], x[1], hs[i]] : [x[0], x[1]]; }) };
+      if (g) o.g = g;
       var base = CONFIG.PAGE_URL || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : location.href.split('#')[0]);
-      var url = base + '#v=' + b64e(o);
-      $('mLink').value = url; $('mOut').hidden = false; $('mOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('mLink').value = base + '#v=' + b64e(o); $('mOut').hidden = false; $('mOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, function(){ bad('Code words need the page opened over https.'); });
   });
   $('mOpen').addEventListener('click', function(){
@@ -598,13 +676,14 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
     history.replaceState(null, '', location.pathname + location.search + (customRaw ? '#v=' + customRaw : ''));
     var saved = null; try { saved = JSON.parse(sessionStorage.getItem('voidState') || 'null'); sessionStorage.removeItem('voidState'); } catch (e) {}
     if (!saved || saved.s !== h.get('state')) return say('Discord sign-in could not be confirmed. Try again.', 'warn');
-    saved.done.forEach(function(d, i){ if (d && i !== 1) { T[i].away = saved.away[i]; finish(T[i]); } });
+    var di = -1; T.forEach(function(t, i){ if (t.type === 'discord') di = i; });
+    saved.done.forEach(function(d, i){ if (d && i !== di) { T[i].away = saved.away[i]; finish(T[i]); } });
     if (!tok) return say('Discord sign-in was cancelled. Open the Discord task to try again.', 'warn');
     say('Checking your Discord servers...');
     fetch('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: 'Bearer ' + tok } })
       .then(function(r){ if (!r.ok) throw 0; return r.json(); })
       .then(function(g){
-        if (g.some(function(x){ return x.id === CONFIG.DISCORD_GUILD_ID; })) { T[1].away = saved.away[1]; finish(T[1]); }
+        if (g.some(function(x){ return x.id === CONFIG.DISCORD_GUILD_ID; })) { if (di < 0) return; T[di].away = saved.away[di]; finish(T[di]); }
         else say('You are not in the server yet. Join it, then open the Discord task again.', 'warn');
       })
       .catch(function(){ say('Could not reach Discord. Open the Discord task to try again.', 'warn'); });
@@ -630,34 +709,105 @@ footer b{font-family:var(--display);font-weight:600;color:var(--ink);letter-spac
     })(t0);
   }
 
-  /* background: particles orbiting a void */
-  var cv = $('bg'), cx = cv.getContext('2d'), W, H, P = [];
-  function size(){ W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; }
-  function spawn(p){
-    var m = Math.max(W, H) * .6;
-    p.a = Math.random() * 6.283; p.r = m * (.25 + Math.random() * .75);
-    p.s = (.4 + Math.random() * .9) * dpr; p.z = (.5 + Math.random() * 1.4) * dpr;
-    p.h = 255 + Math.random() * 40; return p;
-  }
-  var px = 0, py = 0, tx = 0, ty = 0;
-  addEventListener('pointermove', function(e){ tx = (e.clientX / innerWidth - .5) * 50 * dpr; ty = (e.clientY / innerHeight - .5) * 30 * dpr; });
-  size(); addEventListener('resize', size);
-  for (var i = 0; i < 170; i++) P.push(spawn({}));
-  function draw(){
-    cx.fillStyle = 'rgba(5,4,10,' + (still ? 1 : .2) + ')'; cx.fillRect(0, 0, W, H);
-    px += (tx - px) * .05; py += (ty - py) * .05; var ox = W / 2 + px, oy = H * .3 + py;
-    for (var i = 0; i < P.length; i++) {
-      var p = P[i];
-      p.a += (p.s * 1.1) / (p.r * .5 + 40); p.r -= p.s * .35;
-      if (p.r < 26 * dpr) spawn(p);
-      var x = ox + Math.cos(p.a) * p.r, y = oy + Math.sin(p.a) * p.r * .42;
-      cx.fillStyle = 'hsla(' + p.h + ',90%,75%,' + Math.min(.9, p.r / (200 * dpr)) + ')';
-      cx.fillRect(x, y, p.z, p.z);
+  /* background: realistic animated black hole */
+  var cv = $('bg'), cx = cv.getContext('2d'), W, H, R, P = [], SK = document.createElement('canvas');
+  var NP = innerWidth < 700 ? 520 : 900, HERO = document.querySelector('.hero');
+  function size(){
+    W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+    R = Math.max(30, (HERO ? HERO.offsetHeight : 120) * .34) * dpr;
+    SK.width = W; SK.height = H; var k = SK.getContext('2d'); k.fillStyle = '#020104'; k.fillRect(0, 0, W, H);
+    var neb = k.createRadialGradient(W * .7, H * .8, 0, W * .7, H * .8, Math.max(W, H) * .7);
+    neb.addColorStop(0, 'rgba(60,30,90,.18)'); neb.addColorStop(1, 'rgba(0,0,0,0)'); k.fillStyle = neb; k.fillRect(0, 0, W, H);
+    for (var i = 0, n = (W * H) / (2600 * dpr * dpr); i < n; i++) {
+      var b = Math.random(), r = (b > .97 ? 1.4 : .6) * dpr * (0.6 + Math.random());
+      k.fillStyle = 'hsla(' + (b > .5 ? 230 : 280) + ',50%,' + (75 + Math.random() * 25) + '%,' + (.25 + Math.random() * .7) + ')';
+      k.beginPath(); k.arc(Math.random() * W, Math.random() * H, r, 0, 6.283); k.fill();
     }
-    var g = cx.createRadialGradient(ox, oy, 0, ox, oy, 150 * dpr);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.28, 'rgba(0,0,0,1)');
-    g.addColorStop(.36, 'rgba(139,108,255,.35)'); g.addColorStop(1, 'rgba(139,108,255,0)');
-    cx.fillStyle = g; cx.beginPath(); cx.arc(ox, oy, 150 * dpr, 0, 6.283); cx.fill();
+  }
+  var RIN = 1.5, RW = 3.9;
+  function spawn(p){
+    p.r = R * (RIN + Math.pow(Math.random(), 1.8) * RW); p.a = Math.random() * 6.283;
+    p.t = (p.r / R - RIN) / RW;                                   /* 0 hot inner, 1 cool outer */
+    p.len = .12 + Math.random() * .5;                             /* streak length (radians) */
+    p.w = (.5 + Math.random() * 1.6) * dpr * (1.3 - p.t * .6);
+    p.b = .25 + Math.random() * .75; return p;
+  }
+  var px = 0, py = 0, tx = 0, ty = 0, tilt = .13;
+  addEventListener('pointermove', function(e){ tx = (e.clientX / innerWidth - .5) * 40 * dpr; ty = (e.clientY / innerHeight - .5) * 24 * dpr; });
+  size(); addEventListener('resize', function(){ size(); P.forEach(spawn); });
+  for (var i = 0; i < NP; i++) P.push(spawn({}));
+  function ringFill(x0, y0, r0, r1, sy, a, half){
+    cx.save(); cx.beginPath();
+    if (half === 1) cx.rect(x0 - r1 - 4, y0 - r1 * sy - 4, r1 * 2 + 8, r1 * sy + 4); else cx.rect(x0 - r1 - 4, y0, r1 * 2 + 8, r1 * sy + 4);
+    cx.clip(); cx.translate(x0, y0); cx.scale(1, sy);
+    var g = cx.createRadialGradient(0, 0, r0, 0, 0, r1);
+    g.addColorStop(0, 'rgba(245,240,255,0)'); g.addColorStop(.025, 'rgba(240,232,255,' + .9 * a + ')');
+    g.addColorStop(.14, 'rgba(180,140,255,' + .5 * a + ')'); g.addColorStop(.45, 'rgba(110,50,220,' + .18 * a + ')'); g.addColorStop(1, 'rgba(40,8,90,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r1, 0, 6.283); cx.arc(0, 0, r0, 0, 6.283, true); cx.fill(); cx.restore();
+  }
+  /* Doppler beaming: gas moving toward us (right side) is brighter and whiter */
+  function col(p, a, k){
+    var c = Math.cos(a), d = Math.pow(Math.max(.2, 1 + .55 * c), 2.4) * .5;
+    var al = Math.min(1, p.b * d * (1 - p.t * .6) * k);
+    return 'hsla(' + (266 + p.t * 18 - c * 8) + ',' + (70 + p.t * 25) + '%,' + Math.min(96, 82 - p.t * 36 + c * 10) + '%,' + al + ')';
+  }
+  function streak(x0, y0, rx, ry, a0, a1, w, st){
+    cx.lineWidth = w; cx.strokeStyle = st; cx.beginPath(); cx.ellipse(x0, y0, rx, ry, 0, a0, a1); cx.stroke();
+  }
+  function draw(now){
+    now = now || 0;
+    px += (tx - px) * .04; py += (ty - py) * .04;
+    var hb = HERO ? HERO.getBoundingClientRect() : { left: innerWidth / 2, width: 0, top: innerHeight * .2, height: 0 };
+    var ox = (hb.left + hb.width / 2) * dpr + px * .4, oy = (hb.top + hb.height / 2) * dpr + py * .4, i, p;
+    cx.globalCompositeOperation = 'source-over'; cx.drawImage(SK, -px * .3, -py * .3, W + Math.abs(px), H + Math.abs(py));
+    if (oy < -R * 7) { if (!still) requestAnimationFrame(draw); return; }
+    /* stars just around the hole get pulled into a faint Einstein ring */
+    cx.globalCompositeOperation = 'lighter';
+    var er = cx.createRadialGradient(ox, oy, R * 1.9, ox, oy, R * 2.6);
+    er.addColorStop(0, 'rgba(160,140,255,0)'); er.addColorStop(.5, 'rgba(160,140,255,.05)'); er.addColorStop(1, 'rgba(160,140,255,0)');
+    cx.fillStyle = er; cx.beginPath(); cx.arc(ox, oy, R * 2.6, 0, 6.283); cx.fill();
+    var hz = cx.createRadialGradient(ox, oy, R, ox, oy, R * 6.5);
+    hz.addColorStop(0, 'rgba(139,108,255,.2)'); hz.addColorStop(.35, 'rgba(90,40,200,.06)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = hz; cx.fillRect(ox - R * 6.5, oy - R * 6.5, R * 13, R * 13);
+    var fl = .82 + Math.sin(now / 900) * .06 + Math.sin(now / 237) * .03;
+    ringFill(ox, oy, R * RIN, R * (RIN + RW + .3), tilt, .75, 1);
+    cx.lineCap = 'round';
+    for (i = 0; i < P.length; i++) {
+      p = P[i];
+      if (!still) { p.a += .0016 * Math.pow(RIN * R / p.r, 1.5) * 7; p.r -= R * .00035 / (p.t + .25); if (p.r < R * (RIN - .05)) spawn(p); }
+      if (p.a > 6.283) p.a -= 6.283;
+      var a0 = p.a - p.len * (1.2 - p.t * .6), a1 = p.a, mid = (a0 + a1) / 2;
+      if (Math.sin(mid) >= 0) continue;                           /* near side drawn later */
+      streak(ox, oy, p.r, p.r * tilt, a0, a1, p.w, col(p, mid, .7));
+      /* lensed image of the far side, bent up over the hole */
+      var rl = R * (1.08 + p.t * .9);
+      streak(ox, oy, rl, rl * .97, a0, a1, p.w * (.7 - p.t * .3), col(p, mid, .55));
+      /* faint secondary image wrapped under the hole */
+      var r2 = R * (1.04 + p.t * .18);
+      streak(ox, oy, r2, r2, -a1, -a0, p.w * .4, col(p, mid, .18));
+    }
+    ringFill(ox, oy, R * 1.05, R * 1.9, .97, .55 * fl, 1);
+    ringFill(ox, oy, R * 1.03, R * 1.25, 1, .25 * fl, 0);
+    /* event horizon shadow: solid black with a soft rim */
+    cx.globalCompositeOperation = 'source-over';
+    cx.fillStyle = '#000'; cx.beginPath(); cx.arc(ox, oy, R * .97, 0, 6.283); cx.fill();
+    var sh = cx.createRadialGradient(ox, oy, R * .96, ox, oy, R * 1.08);
+    sh.addColorStop(0, '#000'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = sh; cx.beginPath(); cx.arc(ox, oy, R * 1.08, 0, 6.283); cx.fill();
+    /* thin photon ring */
+    cx.globalCompositeOperation = 'lighter';
+    cx.lineWidth = 1.2 * dpr; cx.strokeStyle = 'rgba(235,225,255,' + (.7 * fl) + ')';
+    cx.beginPath(); cx.arc(ox, oy, R * 1.015, 0, 6.283); cx.stroke();
+    cx.lineWidth = 4 * dpr; cx.strokeStyle = 'rgba(160,120,255,' + (.14 * fl) + ')'; cx.stroke();
+    /* near side of the disk crosses in front of the hole */
+    ringFill(ox, oy, R * RIN, R * (RIN + RW + .3), tilt, .95, 0);
+    for (i = 0; i < P.length; i++) {
+      p = P[i];
+      var b0 = p.a - p.len * (1.2 - p.t * .6), m2 = (b0 + p.a) / 2;
+      if (Math.sin(m2) < 0) continue;
+      streak(ox, oy, p.r, p.r * tilt, b0, p.a, p.w, col(p, m2, .9));
+    }
+    cx.globalCompositeOperation = 'source-over';
     if (!still) requestAnimationFrame(draw);
   }
   draw();
